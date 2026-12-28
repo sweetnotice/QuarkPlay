@@ -1,0 +1,25 @@
+# Gradle / build
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+
+# 本地研究证据与测试产物（体积大、含账号抓包证据）
+_research/
+_shots/
+_test/out/
+
+# 临时 / 系统文件
+*.log
+.DS_Store
+Thumbs.db
+
+# 打包产物（不纳入版本控制；用 git tag 标记版本）
+*.apk
+
+# 模拟器注入的临时 prefs / 数据库（含真实 Cookie 等，勿提交）
+_test/emu/
+# 拦截所有可能含真实 Cookie 的导出 prefs（已跟踪的 prefs.xml / prefs_preset.xml 仅含假值，不受影响）
+_test/prefs*.xml

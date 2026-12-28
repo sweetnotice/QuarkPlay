@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 浅色主题（默认） -->
+    <color name="bg">#F4F6FA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface2">#ECEFF5</color>
+    <color name="primary">#2F6BFF</color>
+    <color name="primary_dark">#1E4FD6</color>
+    <color name="green">#12A875</color>
+    <color name="text">#101828</color>
+    <color name="muted">#667085</color>
+    <color name="warn">#C77908</color>
+    <color name="danger">#D64545</color>
+    <color name="outline">#E2E8F0</color>
+
+    <!-- 共用 / 播放层（视频区域固定配色，不随主题变化） -->
+    <color name="white">#FFFFFFFF</color>
+    <color name="subtitle_bg">#B3000000</color>
+    <color name="topbar_bg">#99000000</color>
+    <color name="player_bg">#000000</color>
+    <color name="player_fg">#FFFFFFFF</color>
+    <color name="player_fg_muted">#B3FFFFFF</color>
+    <color name="player_accent">#31C48D</color>
+    <color name="banner_bg">#E61F1808</color>
+    <color name="banner_fg">#FFE2A8</color>
+    <color name="banner_fg_dim">#CCFFD48A</color>
+    <color name="secondary_container">#DCE7FF</color>
+    <color name="on_secondary_container">#0B2B66</color>
+</resources>

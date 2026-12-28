@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">夸克影音</string>
+    <string name="notification_channel_playback">播放控制</string>
+</resources>

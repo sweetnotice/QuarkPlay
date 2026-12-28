@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 深色主题覆盖 -->
+    <color name="bg">#0E1116</color>
+    <color name="surface">#161B22</color>
+    <color name="surface2">#1F2630</color>
+    <color name="primary">#4C8DFF</color>
+    <color name="primary_dark">#2F5FB3</color>
+    <color name="green">#31C48D</color>
+    <color name="text">#E8EDF3</color>
+    <color name="muted">#8B98A9</color>
+    <color name="warn">#F5A524</color>
+    <color name="danger">#F26D6D</color>
+    <color name="outline">#2C3440</color>
+    <color name="secondary_container">#243A5E</color>
+    <color name="on_secondary_container">#CFE0FF</color>
+</resources>

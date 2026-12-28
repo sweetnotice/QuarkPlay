@@ -1,0 +1,425 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/player_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/player_bg">
+
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/player_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:use_controller="false"
+        app:show_buffering="never"
+        app:resize_mode="fit" />
+
+    <!-- 起播封面：有缩略图时黑底居中显示，首帧就绪后淡出 -->
+    <ImageView
+        android:id="@+id/iv_cover"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/player_bg"
+        android:contentDescription="@null"
+        android:padding="48dp"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
+
+    <!-- 透明触摸层：单击显隐控制条 / 双击左右 ±10s / 长按 2x / 左右竖滑亮度音量 -->
+    <View
+        android:id="@+id/touch_layer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:focusable="true" />
+
+    <!-- 暂停时中央大播放键（模仿主流播放器） -->
+    <ImageButton
+        android:id="@+id/btn_center_play"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_center_play"
+        android:contentDescription="播放"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_play"
+        android:tint="@color/player_fg"
+        android:visibility="gone" />
+
+    <!-- 手势即时提示 -->
+    <TextView
+        android:id="@+id/tv_gesture_hint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_gesture_pill"
+        android:paddingLeft="18dp"
+        android:paddingRight="18dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:textColor="@color/player_fg"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <!-- 字幕叠加层：底边距由代码按控制层显隐/样式位置调整 -->
+    <LinearLayout
+        android:id="@+id/subtitle_box"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginLeft="16dp"
+        android:layout_marginRight="16dp"
+        android:layout_marginBottom="84dp"
+        android:background="@drawable/bg_subtitle"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingLeft="14dp"
+        android:paddingRight="14dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tv_sub_orig"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:lineSpacingExtra="2dp"
+            android:shadowColor="#CC000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="3"
+            android:textColor="@color/white"
+            android:textSize="19sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_sub_trans"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:lineSpacingExtra="2dp"
+            android:shadowColor="#CC000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="3"
+            android:textColor="#CFE0FF"
+            android:textSize="15sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- 顶部栏（可显隐）：返回 + 标题 + 定时关闭 -->
+    <LinearLayout
+        android:id="@+id/top_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:background="@drawable/bg_toolbar_scrim"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="8dp"
+        android:paddingRight="10dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="22dp">
+
+        <ImageButton
+            android:id="@+id/btn_back"
+            style="@style/PlayerIconButton"
+            android:contentDescription="返回"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            android:id="@+id/tv_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="4dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textColor="@color/player_fg"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <!-- 状态区：当前时间 + 手机电量 -->
+        <LinearLayout
+            android:id="@+id/top_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp">
+
+            <TextView
+                android:id="@+id/tv_clock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:text="00:00"
+                android:textColor="@color/player_fg"
+                android:textSize="13sp" />
+
+            <ImageView
+                android:id="@+id/iv_battery"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginLeft="10dp"
+                android:contentDescription="电量"
+                android:src="@drawable/ic_battery"
+                android:tint="@color/player_fg" />
+
+            <TextView
+                android:id="@+id/tv_battery"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="3dp"
+                android:minWidth="34dp"
+                android:singleLine="true"
+                android:text="--"
+                android:textColor="@color/player_fg"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- 定时关闭入口：显示剩余时间，激活时高亮 -->
+        <LinearLayout
+            android:id="@+id/btn_timer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
+
+            <ImageView
+                android:id="@+id/iv_timer"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="定时关闭"
+                android:src="@drawable/ic_timer"
+                android:tint="@color/player_fg" />
+
+            <TextView
+                android:id="@+id/tv_timer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="4dp"
+                android:singleLine="true"
+                android:textColor="@color/player_fg"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 到点前 30 秒横幅 -->
+    <LinearLayout
+        android:id="@+id/banner_timer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:layout_marginLeft="14dp"
+        android:layout_marginRight="14dp"
+        android:layout_marginTop="62dp"
+        android:background="@drawable/bg_banner"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="14dp"
+        android:paddingRight="8dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tv_banner_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:singleLine="true"
+            android:text="30 秒后暂停播放"
+            android:textColor="@color/banner_fg"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/btn_banner_extend"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="延长 10 分钟"
+            android:textColor="@color/player_accent"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btn_banner_cancel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingLeft="8dp"
+            android:paddingRight="8dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="取消"
+            android:textColor="@color/banner_fg_dim"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- 底部控制面板（可显隐）：进度条一行，播放键 + 文字工具一行 -->
+    <LinearLayout
+        android:id="@+id/bottom_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_bottom_scrim"
+        android:orientation="vertical"
+        android:paddingLeft="14dp"
+        android:paddingRight="14dp"
+        android:paddingTop="26dp"
+        android:paddingBottom="10dp">
+
+        <TextView
+            android:id="@+id/tv_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:paddingLeft="2dp"
+            android:paddingRight="2dp"
+            android:paddingBottom="8dp"
+            android:singleLine="true"
+            android:textColor="@color/player_fg_muted"
+            android:textSize="11sp" />
+
+        <!-- 进度条 + 时间 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_pos"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:text="00:00"
+                android:textColor="@color/player_fg"
+                android:textSize="13sp" />
+
+            <SeekBar
+                android:id="@+id/sb_progress"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginLeft="8dp"
+                android:layout_marginRight="8dp"
+                android:layout_weight="1"
+                android:max="1000"
+                android:progressBackgroundTint="#4DFFFFFF"
+                android:progressTint="@color/player_accent"
+                android:thumbTint="@color/player_accent" />
+
+            <TextView
+                android:id="@+id/tv_dur"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:text="00:00"
+                android:textColor="@color/player_fg_muted"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- 播放键 + 快捷入口 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btn_play_pause"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_center_play"
+                android:contentDescription="播放/暂停"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_pause"
+                android:tint="@color/player_fg" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/tool_sub"
+                style="@style/PlayerTextTool"
+                android:text="字幕" />
+
+            <!-- 音轨：仅识别到 2 条及以上音轨时显示（代码控制 visibility） -->
+            <TextView
+                android:id="@+id/tool_audio_track"
+                style="@style/PlayerTextTool"
+                android:text="音轨"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tool_episodes"
+                style="@style/PlayerTextTool"
+                android:text="选集" />
+
+            <TextView
+                android:id="@+id/tv_tool_speed"
+                style="@style/PlayerTextTool"
+                android:text="1.0x" />
+
+            <TextView
+                android:id="@+id/tv_tool_quality"
+                style="@style/PlayerTextTool"
+                android:text="自动" />
+
+            <TextView
+                android:id="@+id/tool_more"
+                style="@style/PlayerTextTool"
+                android:text="更多" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 手势调节数值条（亮度/音量） -->
+    <LinearLayout
+        android:id="@+id/gesture_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical|start"
+        android:layout_marginLeft="18dp"
+        android:background="@drawable/bg_gesture_pill"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/iv_gesture_bar"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_brightness"
+            android:tint="@color/player_fg" />
+
+        <TextView
+            android:id="@+id/tv_gesture_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/player_fg"
+            android:textSize="11sp" />
+    </LinearLayout>
+</FrameLayout>
