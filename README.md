@@ -7,6 +7,24 @@
 - 版本要求：Android 7.0（minSdk 24）及以上，targetSdk 36
 - 架构约束：不引入 Kotlin、Compose、Room、Gson 或 native 库，JSON 统一使用 `org.json`
 
+## 界面预览
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/player.jpg" alt="播放主界面" width="100%" /><br /><sub>播放主界面（自绘控制栏 / 字幕与工具入口 / 顶部状态栏）</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/more_main.jpg" alt="更多分类菜单" width="100%" /><br /><sub>「更多」分类菜单（字幕 / 声音 / 播放 / 诊断 多层级导航）</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/more_sound.jpg" alt="声音与网课工具" width="100%" /><br /><sub>声音工具（音量统一实时增益 / 网课修音与声道 / 音效）</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/more_eq.jpg" alt="均衡器音效预设" width="100%" /><br /><sub>均衡器音效预设（6 档预设点选即听）</sub></td>
+  </tr>
+</table>
+
+<div align="center">
+  <img src="docs/screenshots/drive.jpg" alt="网盘目录与播放进度" width="280" /><br />
+  <sub>网盘文件浏览（视频缩略图 / 文件大小 / 「已看 N%」历史进度角标）</sub>
+</div>
+
 ## 功能特性
 
 ### 播放与清晰度
